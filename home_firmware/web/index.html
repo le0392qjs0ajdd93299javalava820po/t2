@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSkw eUABU MSx1 - Home Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loader"></div>
+        <div class="loading-text">LSkw eUABU MSx1</div>
+        <div class="loading-subtext">Home Firmware - Loading Dashboard</div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="main-container" style="display: none;">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">LS</div>
+                    <div class="logo-text">
+                        <h1>eUABU</h1>
+                        <span>Home Unit</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-group">
+                    <div class="nav-group-title">Dashboard</div>
+                    <a href="#" class="nav-item active" data-page="dashboard">
+                        <i class="nav-icon fas fa-home"></i>
+                        <span class="nav-text">Overview</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="tunnel">
+                        <i class="nav-icon fas fa-network-wired"></i>
+                        <span class="nav-text">Tunnel Status</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="network">
+                        <i class="nav-icon fas fa-wifi"></i>
+                        <span class="nav-text">Network Info</span>
+                    </a>
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-title">Management</div>
+                    <a href="#" class="nav-item" data-page="logs">
+                        <i class="nav-icon fas fa-clipboard-list"></i>
+                        <span class="nav-text">System Logs</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="backup">
+                        <i class="nav-icon fas fa-database"></i>
+                        <span class="nav-text">Backup & Restore</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="settings">
+                        <i class="nav-icon fas fa-cog"></i>
+                        <span class="nav-text">Settings</span>
+                    </a>
+                </div>
+
+                <div class="nav-group">
+                    <div class="nav-group-title">Tools</div>
+                    <a href="#" class="nav-item" data-page="diagnostics">
+                        <i class="nav-icon fas fa-stethoscope"></i>
+                        <span class="nav-text">Diagnostics</span>
+                    </a>
+                    <a href="#" class="nav-item" data-page="monitoring">
+                        <i class="nav-icon fas fa-chart-line"></i>
+                        <span class="nav-text">Monitoring</span>
+                    </a>
+                    <a href="#" class="nav-item" id="rebootBtn">
+                        <i class="nav-icon fas fa-power-off"></i>
+                        <span class="nav-text">Reboot System</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">H</div>
+                    <div class="user-details">
+                        <div class="user-name">Home Unit</div>
+                        <div class="user-role">Client Mode</div>
+                    </div>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="page-title">
+                    <button id="sidebarToggle" class="btn btn-secondary" style="padding: 8px;">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div>
+                        <h2 id="pageTitle">Dashboard Overview</h2>
+                        <div class="page-subtitle">Home Firmware - Connected to Site</div>
+                    </div>
+                </div>
+
+                <div class="top-bar-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" placeholder="Search...">
+                    </div>
+
+                    <div class="connection-status">
+                        <span id="connectionStatus" class="status-indicator status-connecting">
+                            <i class="fas fa-circle"></i>
+                            <span>Connecting...</span>
+                        </span>
+                    </div>
+
+                    <button id="themeToggle" class="theme-toggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+
+                    <button id="userMenu" class="theme-toggle">
+                        <i class="fas fa-user"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Page -->
+                <div id="dashboardPage" class="page-content active">
+                    <div class="dashboard-grid">
+                        <!-- Tunnel Status Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-network-wired"></i>
+                                    Tunnel Status
+                                </h3>
+                                <div class="card-actions">
+                                    <button class="card-action" id="refreshTunnel">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </button>
+                                    <button class="card-action" id="tunnelSettings">
+                                        <i class="fas fa-cog"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="tunnel-status">
+                                    <div class="tunnel-icon offline" id="tunnelIcon">
+                                        <i class="fas fa-plug"></i>
+                                    </div>
+                                    <div class="tunnel-details">
+                                        <h3 id="tunnelStatusText">Disconnected</h3>
+                                        <p id="tunnelDescription">Not connected to Site Unit</p>
+                                        <div class="tunnel-stats">
+                                            <div class="stat-item">
+                                                <div class="stat-value" id="uptimeStat">00:00:00</div>
+                                                <div class="stat-label">Uptime</div>
+                                            </div>
+                                            <div class="stat-item">
+                                                <div class="stat-value" id="dataSent">0 B</div>
+                                                <div class="stat-label">Sent</div>
+                                            </div>
+                                            <div class="stat-item">
+                                                <div class="stat-value" id="dataReceived">0 B</div>
+                                                <div class="stat-label">Received</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button id="connectBtn" class="btn btn-primary w-100">
+                                    <i class="fas fa-plug"></i>
+                                    Connect to Site
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- System Status Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-server"></i>
+                                    System Status
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="metrics-grid">
+                                    <div class="metric-card">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-microchip"></i>
+                                        </div>
+                                        <div class="metric-details">
+                                            <div class="metric-value" id="cpuUsage">0%</div>
+                                            <div class="metric-label">CPU Usage</div>
+                                        </div>
+                                    </div>
+                                    <div class="metric-card">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-memory"></i>
+                                        </div>
+                                        <div class="metric-details">
+                                            <div class="metric-value" id="memoryUsage">0%</div>
+                                            <div class="metric-label">Memory Usage</div>
+                                        </div>
+                                    </div>
+                                    <div class="metric-card">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-thermometer-half"></i>
+                                        </div>
+                                        <div class="metric-details">
+                                            <div class="metric-value" id="temperature">0°C</div>
+                                            <div class="metric-label">Temperature</div>
+                                        </div>
+                                    </div>
+                                    <div class="metric-card">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                        <div class="metric-details">
+                                            <div class="metric-value" id="systemUptime">0d 0h</div>
+                                            <div class="metric-label">System Uptime</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Network Info Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-wifi"></i>
+                                    Network Information
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="network-info-grid">
+                                    <div class="network-item">
+                                        <div class="network-label">WiFi SSID</div>
+                                        <div class="network-value" id="wifiSSID">Not Connected</div>
+                                    </div>
+                                    <div class="network-item">
+                                        <div class="network-label">Signal Strength</div>
+                                        <div class="network-value" id="wifiRSSI">- dBm</div>
+                                    </div>
+                                    <div class="network-item">
+                                        <div class="network-label">IP Address</div>
+                                        <div class="network-value" id="localIP">0.0.0.0</div>
+                                    </div>
+                                    <div class="network-item">
+                                        <div class="network-label">Gateway</div>
+                                        <div class="network-value" id="gatewayIP">0.0.0.0</div>
+                                    </div>
+                                    <div class="network-item">
+                                        <div class="network-label">MAC Address</div>
+                                        <div class="network-value" id="macAddress">00:00:00:00:00:00</div>
+                                    </div>
+                                    <div class="network-item">
+                                        <div class="network-label">Connection Type</div>
+                                        <div class="network-value" id="connectionType">WiFi</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-bolt"></i>
+                                    Quick Actions
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="quick-actions">
+                                    <a href="#" class="action-button" id="scanNetworks">
+                                        <div class="action-icon">
+                                            <i class="fas fa-search"></i>
+                                        </div>
+                                        <div class="action-label">Scan Networks</div>
+                                    </a>
+                                    <a href="#" class="action-button" id="reconnectWifi">
+                                        <div class="action-icon">
+                                            <i class="fas fa-sync-alt"></i>
+                                        </div>
+                                        <div class="action-label">Reconnect WiFi</div>
+                                    </a>
+                                    <a href="#" class="action-button" id="viewLogs">
+                                        <div class="action-icon">
+                                            <i class="fas fa-clipboard-list"></i>
+                                        </div>
+                                        <div class="action-label">View Logs</div>
+                                    </a>
+                                    <a href="#" class="action-button" id="backupConfig">
+                                        <div class="action-icon">
+                                            <i class="fas fa-download"></i>
+                                        </div>
+                                        <div class="action-label">Backup Config</div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Logs Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-history"></i>
+                                    Recent Logs
+                                </h3>
+                                <div class="card-actions">
+                                    <button class="card-action" id="clearLogs">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                    <button class="card-action" id="refreshLogs">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="logs-container" id="recentLogs">
+                                    <!-- Logs will be loaded here -->
+                                    <div class="log-entry">
+                                        <div class="log-timestamp">--:--:--</div>
+                                        <div class="log-level info">INFO</div>
+                                        <div class="log-message">Loading logs...</div>
+                                        <div class="log-source">System</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <a href="#" class="btn btn-secondary" data-page="logs">
+                                    <i class="fas fa-external-link-alt"></i>
+                                    View All Logs
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- LED Status Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-lightbulb"></i>
+                                    LED Status
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="led-control">
+                                    <div class="led-preview">
+                                        <div class="led-indicator" id="ledIndicator"></div>
+                                        <div class="led-info">
+                                            <div class="led-mode" id="ledMode">Pulse Slow</div>
+                                            <div class="led-description" id="ledDescription">Firmware Ready</div>
+                                        </div>
+                                    </div>
+                                    <div class="led-actions mt-3">
+                                        <button class="btn btn-secondary" id="ledTest">
+                                            <i class="fas fa-play"></i>
+                                            Test LED
+                                        </button>
+                                        <button class="btn btn-secondary" id="ledSettings">
+                                            <i class="fas fa-cog"></i>
+                                            LED Settings
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tunnel Status Page -->
+                <div id="tunnelPage" class="page-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-network-wired"></i>
+                                Tunnel Configuration & Status
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="tunnel-config">
+                                <div class="form-group">
+                                    <label class="form-label">Site Address</label>
+                                    <input type="text" class="form-control" id="siteAddress" 
+                                           value="192.168.1.100" placeholder="Enter Site IP Address">
+                                    <div class="form-hint">IP address of the Site Unit</div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Tunnel Port</label>
+                                        <input type="number" class="form-control" id="tunnelPort" 
+                                               value="2244" min="1" max="65535">
+                                        <div class="form-hint">Port for tunnel connection (default: 2244)</div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Max Sessions</label>
+                                        <select class="form-control" id="maxSessions">
+                                            <option value="1">1 Session</option>
+                                            <option value="2">2 Sessions</option>
+                                            <option value="3">3 Sessions</option>
+                                            <option value="4">4 Sessions</option>
+                                            <option value="5" selected>5 Sessions</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <input type="checkbox" id="autoConnect" checked>
+                                            Auto-connect on startup
+                                        </label>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <input type="checkbox" id="autoReconnect" checked>
+                                            Auto-reconnect on disconnect
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="tunnel-stats mt-4">
+                                    <h4 class="mb-3">Connection Statistics</h4>
+                                    <div class="stats-grid">
+                                        <!-- Stats will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button class="btn btn-primary" id="saveTunnelConfig">
+                                <i class="fas fa-save"></i>
+                                Save Configuration
+                            </button>
+                            <button class="btn btn-success" id="testTunnel">
+                                <i class="fas fa-vial"></i>
+                                Test Connection
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Network Info Page -->
+                <div id="networkPage" class="page-content" style="display: none;">
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-wifi"></i>
+                                    WiFi Configuration
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label class="form-label">Available Networks</label>
+                                    <select class="form-control" id="availableNetworks">
+                                        <option value="">Scanning networks...</option>
+                                    </select>
+                                    <div class="form-hint mt-2">
+                                        <button class="btn btn-secondary btn-sm" id="scanWifi">
+                                            <i class="fas fa-sync-alt"></i>
+                                            Scan Again
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">WiFi Password</label>
+                                    <input type="password" class="form-control" id="wifiPassword" 
+                                           placeholder="Enter WiFi password">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <input type="checkbox" id="showPassword">
+                                        Show Password
+                                    </label>
+                                </div>
+
+                                <div class="current-network mt-4">
+                                    <h4 class="mb-3">Current Connection</h4>
+                                    <div class="network-info-grid">
+                                        <!-- Current network info will be here -->
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-primary" id="connectWifi">
+                                    <i class="fas fa-plug"></i>
+                                    Connect to WiFi
+                                </button>
+                                <button class="btn btn-secondary" id="forgetNetwork">
+                                    <i class="fas fa-trash"></i>
+                                    Forget Network
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-ethernet"></i>
+                                    Network Statistics
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="network-stats">
+                                    <!-- Network stats will be here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Logs Page -->
+                <div id="logsPage" class="page-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-clipboard-list"></i>
+                                System Logs
+                            </h3>
+                            <div class="card-actions">
+                                <button class="card-action" id="exportLogs">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                                <button class="card-action" id="clearAllLogs">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="logs-controls mb-3">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">Log Level</label>
+                                        <select class="form-control" id="logLevelFilter">
+                                            <option value="all">All Levels</option>
+                                            <option value="debug">Debug</option>
+                                            <option value="info">Info</option>
+                                            <option value="warning">Warning</option>
+                                            <option value="error">Error</option>
+                                            <option value="critical">Critical</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Max Entries</label>
+                                        <select class="form-control" id="logLimit">
+                                            <option value="10">10 entries</option>
+                                            <option value="25">25 entries</option>
+                                            <option value="50" selected>50 entries</option>
+                                            <option value="100">100 entries</option>
+                                            <option value="250">250 entries</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Auto-refresh</label>
+                                        <label class="switch">
+                                            <input type="checkbox" id="autoRefreshLogs" checked>
+                                            <span class="slider round"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="logs-container" id="systemLogs" style="max-height: 500px;">
+                                <!-- System logs will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Backup & Restore Page -->
+                <div id="backupPage" class="page-content" style="display: none;">
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-database"></i>
+                                    Backup Configuration
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="backup-info">
+                                    <p>Create a backup of all system settings and configurations. This backup file can be used to restore the system to this state.</p>
+                                    
+                                    <div class="backup-actions mt-4">
+                                        <button class="btn btn-primary" id="createBackup">
+                                            <i class="fas fa-download"></i>
+                                            Create Backup
+                                        </button>
+                                        <button class="btn btn-secondary" id="viewBackupList">
+                                            <i class="fas fa-list"></i>
+                                            View Backups
+                                        </button>
+                                    </div>
+
+                                    <div class="backup-list mt-4" id="backupList" style="display: none;">
+                                        <!-- Backup list will be loaded here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-upload"></i>
+                                    Restore Configuration
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="restore-info">
+                                    <p>Restore system settings from a backup file. This will overwrite all current configurations.</p>
+                                    
+                                    <div class="form-group mt-4">
+                                        <label class="form-label">Select Backup File</label>
+                                        <input type="file" class="form-control" id="backupFile" 
+                                               accept=".lskwsxql,.json">
+                                        <div class="form-hint">Supported formats: .lskwsxql, .json</div>
+                                    </div>
+
+                                    <div class="restore-actions mt-4">
+                                        <button class="btn btn-success" id="restoreBackup" disabled>
+                                            <i class="fas fa-upload"></i>
+                                            Restore Backup
+                                        </button>
+                                        <button class="btn btn-danger" id="factoryReset">
+                                            <i class="fas fa-trash"></i>
+                                            Factory Reset
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div id="settingsPage" class="page-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-cog"></i>
+                                System Settings
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="settings-tabs">
+                                <div class="tabs">
+                                    <button class="tab active" data-tab="general">General</button>
+                                    <button class="tab" data-tab="security">Security</button>
+                                    <button class="tab" data-tab="network">Network</button>
+                                    <button class="tab" data-tab="advanced">Advanced</button>
+                                </div>
+
+                                <div class="tab-content">
+                                    <!-- General Settings -->
+                                    <div id="generalTab" class="tab-pane active">
+                                        <div class="form-group">
+                                            <label class="form-label">Device Name</label>
+                                            <input type="text" class="form-control" id="deviceName" 
+                                                   value="LSkw Home Unit">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">Theme</label>
+                                            <select class="form-control" id="themeSelect">
+                                                <option value="dark">Dark Mode</option>
+                                                <option value="light">Light Mode</option>
+                                                <option value="auto">Auto (System)</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">
+                                                <input type="checkbox" id="autoUpdate" checked>
+                                                Automatic Updates
+                                            </label>
+                                            <div class="form-hint">Automatically check for firmware updates</div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">
+                                                <input type="checkbox" id="ledEnabled" checked>
+                                                Enable Status LED
+                                            </label>
+                                            <div class="form-hint">Control the onboard LED for status indication</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Security Settings -->
+                                    <div id="securityTab" class="tab-pane">
+                                        <div class="form-group">
+                                            <label class="form-label">Web Interface Password</label>
+                                            <input type="password" class="form-control" id="webPassword" 
+                                                   placeholder="Enter new password">
+                                            <div class="form-hint">Minimum 10 characters</div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">Confirm Password</label>
+                                            <input type="password" class="form-control" id="webPasswordConfirm" 
+                                                   placeholder="Confirm new password">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">Session Timeout</label>
+                                            <select class="form-control" id="sessionTimeout">
+                                                <option value="15">15 minutes</option>
+                                                <option value="30">30 minutes</option>
+                                                <option value="60">1 hour</option>
+                                                <option value="120">2 hours</option>
+                                                <option value="240">4 hours</option>
+                                                <option value="1440" selected>24 hours</option>
+                                                <option value="0">Never</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">
+                                                <input type="checkbox" id="httpsEnabled">
+                                                Enable HTTPS (Requires certificate)
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Network Settings -->
+                                    <div id="networkTab" class="tab-pane">
+                                        <div class="form-group">
+                                            <label class="form-label">Hostname</label>
+                                            <input type="text" class="form-control" id="hostname" 
+                                                   value="lskw-home">
+                                            <div class="form-hint">Device hostname on the network</div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">Static IP Configuration</label>
+                                            <label class="form-label">
+                                                <input type="checkbox" id="useStaticIP">
+                                                Use static IP address
+                                            </label>
+                                        </div>
+
+                                        <div class="static-ip-config mt-3" id="staticIPConfig" style="display: none;">
+                                            <div class="form-row">
+                                                <div class="form-group">
+                                                    <label class="form-label">IP Address</label>
+                                                    <input type="text" class="form-control" id="staticIP" 
+                                                           placeholder="192.168.1.100">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label class="form-label">Subnet Mask</label>
+                                                    <input type="text" class="form-control" id="staticSubnet" 
+                                                           placeholder="255.255.255.0">
+                                                </div>
+                                            </div>
+                                            <div class="form-row">
+                                                <div class="form-group">
+                                                    <label class="form-label">Gateway</label>
+                                                    <input type="text" class="form-control" id="staticGateway" 
+                                                           placeholder="192.168.1.1">
+                                                </div>
+                                                <div class="form-group">
+                                                    <label class="form-label">DNS Server</label>
+                                                    <input type="text" class="form-control" id="staticDNS" 
+                                                           placeholder="8.8.8.8">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Advanced Settings -->
+                                    <div id="advancedTab" class="tab-pane">
+                                        <div class="form-group">
+                                            <label class="form-label">Log Level</label>
+                                            <select class="form-control" id="systemLogLevel">
+                                                <option value="debug">Debug (Verbose)</option>
+                                                <option value="info">Info (Normal)</option>
+                                                <option value="warning">Warning</option>
+                                                <option value="error">Error</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">Keepalive Interval</label>
+                                            <select class="form-control" id="keepaliveInterval">
+                                                <option value="10">10 seconds</option>
+                                                <option value="30" selected>30 seconds</option>
+                                                <option value="60">60 seconds</option>
+                                                <option value="120">2 minutes</option>
+                                            </select>
+                                            <div class="form-hint">Interval for tunnel keepalive packets</div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">Watchdog Timeout</label>
+                                            <select class="form-control" id="watchdogTimeout">
+                                                <option value="30">30 seconds</option>
+                                                <option value="60" selected>60 seconds</option>
+                                                <option value="120">2 minutes</option>
+                                                <option value="300">5 minutes</option>
+                                            </select>
+                                            <div class="form-hint">Timeout for tunnel watchdog</div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">Debug Mode</label>
+                                            <label class="switch">
+                                                <input type="checkbox" id="debugMode">
+                                                <span class="slider round"></span>
+                                            </label>
+                                            <div class="form-hint">Enable detailed debug logging</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button class="btn btn-primary" id="saveSettings">
+                                <i class="fas fa-save"></i>
+                                Save All Settings
+                            </button>
+                            <button class="btn btn-secondary" id="resetSettings">
+                                <i class="fas fa-undo"></i>
+                                Reset to Defaults
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Modal Templates -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Confirmation</h3>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">Are you sure you want to continue?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modalCancel">Cancel</button>
+                <button class="btn btn-primary" id="modalConfirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="progressModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="progressTitle">Processing</h3>
+            </div>
+            <div class="modal-body">
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text" id="progressText">0%</div>
+                </div>
+                <p id="progressMessage">Please wait...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>

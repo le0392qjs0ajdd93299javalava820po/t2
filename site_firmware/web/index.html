@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSkw eUABU MSx1 - Site Panel</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#e6f2ff',
+                            100: '#cce6ff',
+                            200: '#99ccff',
+                            300: '#66b3ff',
+                            400: '#3399ff',
+                            500: '#007bff',
+                            600: '#0062cc',
+                            700: '#004a99',
+                            800: '#003166',
+                            900: '#001933',
+                        },
+                        ericsson: {
+                            blue: '#6d727c',
+                            dark: '#252729',
+                            light: '#e6f2ff',
+                        },
+                        dark: {
+                            bg: '#1a1a2e',
+                            card: '#2b2a2a',
+                            border: '#3a3a3a',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 3s linear infinite',
+                        'gradient': 'gradient 15s ease infinite',
+                        'shimmer': 'shimmer 2s infinite',
+                    },
+                    keyframes: {
+                        gradient: {
+                            '0%, 100%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'left center'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'right center'
+                            }
+                        },
+                        shimmer: {
+                            '0%': { transform: 'translateX(-100%)' },
+                            '100%': { transform: 'translateX(100%)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --ericsson-blue: #6d727c;
+            --ericsson-dark: #252729;
+            --text-primary: #ffffff;
+            --text-secondary: #b3d9ff;
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #2b2a2a;
+            --bg-tertiary: #3a3a3a;
+        }
+        
+        .dark {
+            color-scheme: dark;
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--ericsson-blue);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8a8f99;
+        }
+        
+        /* Custom animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(90deg, #6d727c, #8a7f8f, #b3d9ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 200% auto;
+            animation: gradient 3s ease infinite;
+        }
+        
+        /* Card hover effects */
+        .card-hover {
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            border-color: var(--ericsson-blue);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Status indicators */
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        
+        .status-online {
+            background-color: #00d47e;
+            box-shadow: 0 0 8px #00d47e;
+        }
+        
+        .status-offline {
+            background-color: #ff6666;
+            box-shadow: 0 0 8px #ff6666;
+        }
+        
+        .status-warning {
+            background-color: #ffb366;
+            box-shadow: 0 0 8px #ffb366;
+        }
+        
+        /* Loading animation */
+        .loading-dots:after {
+            content: '.';
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+        
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60% { content: '...'; }
+            80%, 100% { content: ''; }
+        }
+        
+        /* Progress bar */
+        .progress-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--ericsson-blue), #8a7f8f);
+            transition: width 0.5s ease;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .mobile-hidden {
+                display: none !important;
+            }
+            
+            .mobile-full {
+                width: 100% !important;
+                margin-left: 0 !important;
+            }
+        }
+        
+        /* Terminal styling for logs */
+        .terminal {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        
+        .log-debug { color: #888888; }
+        .log-info { color: #4CAF50; }
+        .log-warning { color: #FF9800; }
+        .log-error { color: #F44336; }
+        .log-critical { color: #D32F2F; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
+    
+    <!-- Loading overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-gray-900 bg-opacity-90 z-50 flex items-center justify-center transition-opacity duration-300">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-ericsson-blue border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <div class="text-xl font-semibold gradient-text">LSkw eUABU MSx1</div>
+            <div class="text-gray-400 mt-2">Initializing Site Firmware...</div>
+            <div class="text-xs text-gray-500 mt-4">taninUI & lavaOS Firmware for ESP</div>
+            <div class="text-xs text-gray-500">Version: S/26x1 (LSkw/eUABU/MSx1)</div>
+        </div>
+    </div>
+
+    <!-- Top Navigation -->
+    <nav class="bg-gray-800 border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Left side: Brand and mobile menu button -->
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-r from-ericsson-blue to-purple-600 mr-3"></div>
+                        <span class="text-xl font-bold gradient-text">LSkw eUABU</span>
+                        <span class="ml-2 px-2 py-1 text-xs bg-ericsson-blue rounded">SITE</span>
+                    </div>
+                    
+                    <!-- Desktop Navigation -->
+                    <div class="hidden md:block ml-10">
+                        <div class="flex items-baseline space-x-4">
+                            <a href="#" class="nav-item active" data-tab="dashboard">
+                                <i class="fas fa-tachometer-alt mr-2"></i> Dashboard
+                            </a>
+                            <a href="#" class="nav-item" data-tab="tunnel">
+                                <i class="fas fa-network-wired mr-2"></i> Tunnel
+                            </a>
+                            <a href="#" class="nav-item" data-tab="units">
+                                <i class="fas fa-server mr-2"></i> Units
+                            </a>
+                            <a href="#" class="nav-item" data-tab="network">
+                                <i class="fas fa-wifi mr-2"></i> Network
+                            </a>
+                            <a href="#" class="nav-item" data-tab="logs">
+                                <i class="fas fa-terminal mr-2"></i> Logs
+                            </a>
+                            <a href="#" class="nav-item" data-tab="settings">
+                                <i class="fas fa-cog mr-2"></i> Settings
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right side: User menu and controls -->
+                <div class="flex items-center space-x-4">
+                    <!-- System Status -->
+                    <div class="hidden md:flex items-center space-x-2">
+                        <div class="status-indicator status-online" id="systemStatus"></div>
+                        <span class="text-sm" id="statusText">System Online</span>
+                    </div>
+                    
+                    <!-- Theme Toggle -->
+                    <button id="themeToggle" class="p-2 rounded-full bg-gray-700 hover:bg-gray-600">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    
+                    <!-- Notifications -->
+                    <div class="relative">
+                        <button id="notificationBtn" class="p-2 rounded-full bg-gray-700 hover:bg-gray-600 relative">
+                            <i class="fas fa-bell"></i>
+                            <span id="notificationCount" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+                        </button>
+                        <!-- Notification dropdown -->
+                        <div id="notificationDropdown" class="absolute right-0 mt-2 w-80 bg-gray-800 border border-gray-700 rounded-lg shadow-xl hidden z-10">
+                            <div class="p-4 border-b border-gray-700">
+                                <h3 class="font-semibold">Notifications</h3>
+                            </div>
+                            <div id="notificationList" class="max-h-64 overflow-y-auto">
+                                <!-- Notifications will be loaded here -->
+                                <div class="p-4 text-center text-gray-400">No notifications</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- User dropdown -->
+                    <div class="relative">
+                        <button id="userMenuBtn" class="flex items-center space-x-2 p-2 rounded-lg bg-gray-700 hover:bg-gray-600">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-r from-ericsson-blue to-purple-600 flex items-center justify-center">
+                                <i class="fas fa-user text-sm"></i>
+                            </div>
+                            <span class="hidden md:block">Admin</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+                        <!-- User dropdown menu -->
+                        <div id="userDropdown" class="absolute right-0 mt-2 w-48 bg-gray-800 border border-gray-700 rounded-lg shadow-xl hidden z-10">
+                            <div class="p-4 border-b border-gray-700">
+                                <div class="text-sm font-semibold">Signed in as</div>
+                                <div class="text-sm text-gray-300">Administrator</div>
+                            </div>
+                            <div class="py-2">
+                                <a href="#" class="dropdown-item" data-action="profile">
+                                    <i class="fas fa-user mr-3"></i> Profile
+                                </a>
+                                <a href="#" class="dropdown-item" data-action="changePassword">
+                                    <i class="fas fa-key mr-3"></i> Change Password
+                                </a>
+                                <div class="border-t border-gray-700 my-2"></div>
+                                <a href="#" class="dropdown-item" data-action="reboot">
+                                    <i class="fas fa-redo mr-3"></i> Reboot System
+                                </a>
+                                <a href="#" class="dropdown-item text-red-400 hover:bg-red-900 hover:text-red-300" data-action="logout">
+                                    <i class="fas fa-sign-out-alt mr-3"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="md:hidden bg-gray-800 border-t border-gray-700 hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="#" class="mobile-nav-item active" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt mr-3"></i> Dashboard
+                </a>
+                <a href="#" class="mobile-nav-item" data-tab="tunnel">
+                    <i class="fas fa-network-wired mr-3"></i> Tunnel
+                </a>
+                <a href="#" class="mobile-nav-item" data-tab="units">
+                    <i class="fas fa-server mr-3"></i> Units
+                </a>
+                <a href="#" class="mobile-nav-item" data-tab="network">
+                    <i class="fas fa-wifi mr-3"></i> Network
+                </a>
+                <a href="#" class="mobile-nav-item" data-tab="logs">
+                    <i class="fas fa-terminal mr-3"></i> Logs
+                </a>
+                <a href="#" class="mobile-nav-item" data-tab="settings">
+                    <i class="fas fa-cog mr-3"></i> Settings
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex overflow-hidden">
+        <!-- Left Sidebar (Desktop only) -->
+        <aside class="hidden md:flex md:flex-shrink-0">
+            <div class="w-64 bg-gray-800 border-r border-gray-700 flex flex-col">
+                <!-- Sidebar Header -->
+                <div class="p-6 border-b border-gray-700">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-ericsson-blue to-purple-600 flex items-center justify-center mr-3">
+                            <i class="fas fa-satellite-dish"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold">Site Controller</div>
+                            <div class="text-xs text-gray-400">Connected to BBU</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Sidebar Navigation -->
+                <nav class="flex-1 p-4 space-y-2">
+                    <div class="text-xs uppercase text-gray-400 tracking-wider mb-2">Main</div>
+                    <a href="#" class="sidebar-item active" data-tab="dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                        <span class="sidebar-badge bg-green-500">Live</span>
+                    </a>
+                    <a href="#" class="sidebar-item" data-tab="tunnel">
+                        <i class="fas fa-network-wired"></i>
+                        <span>Tunnel Control</span>
+                        <span id="tunnelStatusBadge" class="sidebar-badge bg-red-500">Off</span>
+                    </a>
+                    <a href="#" class="sidebar-item" data-tab="units">
+                        <i class="fas fa-server"></i>
+                        <span>Unit Management</span>
+                    </a>
+                    
+                    <div class="text-xs uppercase text-gray-400 tracking-wider mb-2 mt-6">Network</div>
+                    <a href="#" class="sidebar-item" data-tab="network">
+                        <i class="fas fa-wifi"></i>
+                        <span>Network Config</span>
+                    </a>
+                    <a href="#" class="sidebar-item" data-tab="ethernet">
+                        <i class="fas fa-ethernet"></i>
+                        <span>Ethernet Stats</span>
+                    </a>
+                    
+                    <div class="text-xs uppercase text-gray-400 tracking-wider mb-2 mt-6">System</div>
+                    <a href="#" class="sidebar-item" data-tab="logs">
+                        <i class="fas fa-terminal"></i>
+                        <span>System Logs</span>
+                        <span id="logCountBadge" class="sidebar-badge bg-blue-500">0</span>
+                    </a>
+                    <a href="#" class="sidebar-item" data-tab="metrics">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Performance</span>
+                    </a>
+                    <a href="#" class="sidebar-item" data-tab="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </nav>
+                
+                <!-- Sidebar Footer -->
+                <div class="p-4 border-t border-gray-700">
+                    <div class="text-xs text-gray-400 mb-2">System Uptime</div>
+                    <div class="text-lg font-mono" id="uptimeDisplay">00:00:00</div>
+                    <div class="text-xs text-gray-400 mt-4">LED Status</div>
+                    <div class="flex items-center mt-1">
+                        <div class="w-3 h-3 rounded-full bg-blue-500 animate-pulse mr-2"></div>
+                        <span class="text-sm" id="ledStatus">Active</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-6">
+            <!-- Tab Content Container -->
+            <div id="tabContent" class="space-y-6">
+                <!-- Dashboard Tab (Default) -->
+                <div id="dashboard-tab" class="tab-pane active">
+                    <!-- Dashboard Header -->
+                    <div class="mb-6">
+                        <h1 class="text-2xl md:text-3xl font-bold gradient-text">Site Dashboard</h1>
+                        <p class="text-gray-400">Real-time monitoring and control of the Ericsson LMT Tunnel System</p>
+                    </div>
+                    
+                    <!-- Quick Stats -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        <div class="card-hover bg-gray-800 rounded-xl p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="text-gray-400">System Status</div>
+                                <div class="status-indicator status-online"></div>
+                            </div>
+                            <div class="text-2xl font-bold mb-1" id="systemHealth">Healthy</div>
+                            <div class="text-sm text-gray-400">Uptime: <span id="uptimeText">0s</span></div>
+                        </div>
+                        
+                        <div class="card-hover bg-gray-800 rounded-xl p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="text-gray-400">Tunnel Status</div>
+                                <i class="fas fa-network-wired text-ericsson-blue"></i>
+                            </div>
+                            <div class="text-2xl font-bold mb-1" id="tunnelStatus">Disconnected</div>
+                            <div class="text-sm text-gray-400">Port: <span class="font-mono">2244</span></div>
+                        </div>
+                        
+                        <div class="card-hover bg-gray-800 rounded-xl p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="text-gray-400">Active Sessions</div>
+                                <i class="fas fa-users text-green-500"></i>
+                            </div>
+                            <div class="text-2xl font-bold mb-1" id="activeSessions">0</div>
+                            <div class="text-sm text-gray-400">Max: <span id="maxSessions">5</span> sessions</div>
+                        </div>
+                        
+                        <div class="card-hover bg-gray-800 rounded-xl p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="text-gray-400">Memory Usage</div>
+                                <i class="fas fa-memory text-purple-500"></i>
+                            </div>
+                            <div class="text-2xl font-bold mb-1" id="memoryUsage">0%</div>
+                            <div class="mt-2">
+                                <div class="w-full bg-gray-700 rounded-full h-2">
+                                    <div id="memoryBar" class="progress-bar h-2 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts and Metrics -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                        <!-- Network Traffic Chart -->
+                        <div class="card-hover bg-gray-800 rounded-xl p-5">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-semibold">Network Traffic</h3>
+                                <div class="flex space-x-2">
+                                    <button class="text-xs px-3 py-1 bg-gray-700 rounded">Live</button>
+                                    <button class="text-xs px-3 py-1 bg-gray-700 rounded">1h</button>
+                                    <button class="text-xs px-3 py-1 bg-ericsson-blue rounded">24h</button>
+                                </div>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="trafficChart"></canvas>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mt-4">
+                                <div>
+                                    <div class="text-sm text-gray-400">Data Sent</div>
+                                    <div class="text-lg font-mono" id="dataSent">0 MB</div>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-gray-400">Data Received</div>
+                                    <div class="text-lg font-mono" id="dataReceived">0 MB</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- CPU/RAM Usage Chart -->
+                        <div class="card-hover bg-gray-800 rounded-xl p-5">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-semibold">System Resources</h3>
+                                <div class="text-sm text-gray-400">Real-time</div>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="resourcesChart"></canvas>
+                            </div>
+                            <div class="grid grid-cols-3 gap-4 mt-4">
+                                <div>
+                                    <div class="text-sm text-gray-400">CPU Load</div>
+                                    <div class="text-lg" id="cpuLoad">0%</div>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-gray-400">Free RAM</div>
+                                    <div class="text-lg" id="freeRam">0 KB</div>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-gray-400">Heap Size</div>
+                                    <div class="text-lg" id="heapSize">0 KB</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions and Unit Status -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Quick Actions -->
+                        <div class="card-hover bg-gray-800 rounded-xl p-5">
+                            <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+                            <div class="space-y-3">
+                                <button id="toggleTunnelBtn" class="w-full py-3 px-4 bg-ericsson-blue hover:bg-ericsson-dark rounded-lg flex items-center justify-center transition">
+                                    <i class="fas fa-power-off mr-3"></i>
+                                    <span>Connect Tunnel</span>
+                                </button>
+                                <button id="switchUnitBtn" class="w-full py-3 px-4 bg-gray-700 hover:bg-gray-600 rounded-lg flex items-center justify-center transition">
+                                    <i class="fas fa-exchange-alt mr-3"></i>
+                                    <span>Switch Unit (BBU)</span>
+                                </button>
+                                <button id="rebootBtn" class="w-full py-3 px-4 bg-gray-700 hover:bg-gray-600 rounded-lg flex items-center justify-center transition">
+                                    <i class="fas fa-redo mr-3"></i>
+                                    <span>Reboot System</span>
+                                </button>
+                                <button id="backupBtn" class="w-full py-3 px-4 bg-green-700 hover:bg-green-600 rounded-lg flex items-center justify-center transition">
+                                    <i class="fas fa-download mr-3"></i>
+                                    <span>Create Backup</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Connected Unit Info -->
+                        <div class="card-hover bg-gray-800 rounded-xl p-5">
+                            <h3 class="text-lg font-semibold mb-4">Connected Unit</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400">Unit Type</span>
+                                    <span class="font-semibold" id="unitType">BBU</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400">IP Address</span>
+                                    <span class="font-mono" id="unitIP">169.254.2.3</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400">Subnet Mask</span>
+                                    <span class="font-mono" id="unitSubnet">255.255.0.0</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400">Gateway</span>
+                                    <span class="font-mono" id="unitGateway">169.254.2.2</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400">Connection Time</span>
+                                    <span class="font-mono" id="connectionTime">00:00:00</span>
+                                </div>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-gray-700">
+                                <div class="text-sm text-gray-400 mb-2">Select Unit Type</div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <button class="unit-select-btn active" data-unit="bbu">BBU</button>
+                                    <button class="unit-select-btn" data-unit="dus">DUS</button>
+                                    <button class="unit-select-btn" data-unit="duw">DUW</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- System Info -->
+                        <div class="card-hover bg-gray-800 rounded-xl p-5">
+                            <h3 class="text-lg font-semibold mb-4">System Information</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Firmware Version</span>
+                                    <span class="font-mono">S/26x1</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Hardware Model</span>
+                                    <span>ESP32 + W5500</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">WiFi SSID</span>
+                                    <span class="font-mono">LSkw eUABU MSx1</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Client IP</span>
+                                    <span class="font-mono" id="clientIP">192.168.4.1</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">API Endpoint</span>
+                                    <span class="font-mono">:2244</span>
+                                </div>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-gray-700">
+                                <div class="text-sm text-gray-400 mb-2">System Health</div>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-sm">
+                                        <span>Web Server</span>
+                                        <span class="text-green-500">● Running</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span>Tunnel Engine</span>
+                                        <span class="text-red-500" id="tunnelEngineStatus">● Stopped</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span>W5500 Ethernet</span>
+                                        <span class="text-yellow-500" id="ethernetStatus">● Checking...</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Other tabs will be loaded dynamically -->
+            </div>
+            
+            <!-- Recent Logs (Bottom of page) -->
+            <div class="mt-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">Recent System Logs</h3>
+                    <div class="flex space-x-2">
+                        <button id="clearLogsBtn" class="text-sm px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded">Clear</button>
+                        <button id="autoscrollToggle" class="text-sm px-3 py-1 bg-ericsson-blue rounded">Auto-scroll ON</button>
+                    </div>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-4 terminal">
+                    <div id="logContainer" class="h-48 overflow-y-auto">
+                        <div class="log-entry log-info">[00:00:00] [INFO] [WebServer] System initialized successfully</div>
+                        <div class="log-entry log-info">[00:00:00] [INFO] [AuthManager] Authentication system ready</div>
+                        <div class="log-entry log-info">[00:00:00] [INFO] [TunnelEngine] TCP Server started on port 2244</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="text-gray-400 text-sm">
+                    © 2019 - 2026 LavaShell Innovations™ | taninUI & lavaOS Firmware for ESP
+                </div>
+                <div class="flex items-center space-x-4 mt-2 md:mt-0">
+                    <span class="text-xs text-gray-500" id="lastUpdate">Last update: Just now</span>
+                    <div class="flex items-center">
+                        <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse mr-2"></div>
+                        <span class="text-xs">API Connected</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    
+    <!-- Tunnel Connection Modal -->
+    <div id="tunnelModal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="bg-gray-800 rounded-xl p-6 w-full max-w-md">
+            <h3 class="text-xl font-bold mb-4">Tunnel Configuration</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Remote Host</label>
+                    <input type="text" id="remoteHost" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2" placeholder="Enter IP address">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Port</label>
+                    <input type="number" id="tunnelPort" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2" value="2244">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Max Sessions</label>
+                    <select id="maxSessionsSelect" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2">
+                        <option value="1">1 Session</option>
+                        <option value="2">2 Sessions</option>
+                        <option value="3">3 Sessions</option>
+                        <option value="4">4 Sessions</option>
+                        <option value="5" selected>5 Sessions</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button id="cancelTunnelBtn" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg">Cancel</button>
+                    <button id="connectTunnelBtn" class="px-4 py-2 bg-ericsson-blue hover:bg-ericsson-dark rounded-lg">Connect</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Unit Switch Modal -->
+    <div id="unitSwitchModal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="bg-gray-800 rounded-xl p-6 w-full max-w-md">
+            <h3 class="text-xl font-bold mb-4">Switch Unit</h3>
+            <div class="space-y-4">
+                <div class="text-gray-300 mb-4">Select the Ericsson unit to connect to:</div>
+                
+                <div class="space-y-3">
+                    <label class="flex items-center p-4 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-600">
+                        <input type="radio" name="unitSelect" value="bbu" class="mr-3" checked>
+                        <div>
+                            <div class="font-semibold">BBU (Base Band Unit)</div>
+                            <div class="text-sm text-gray-400">IP: 169.254.2.3 | Subnet: 255.255.0.0 | GW: 169.254.2.2</div>
+                        </div>
+                    </label>
+                    
+                    <label class="flex items-center p-4 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-600">
+                        <input type="radio" name="unitSelect" value="dus" class="mr-3">
+                        <div>
+                            <div class="font-semibold">DUS (Digital Unit Single)</div>
+                            <div class="text-sm text-gray-400">IP: 169.254.1.11 | Subnet: 255.255.255.0 | GW: 169.254.1.10</div>
+                        </div>
+                    </label>
+                    
+                    <label class="flex items-center p-4 bg-gray-700 rounded-lg cursor-pointer hover:bg-gray-600">
+                        <input type="radio" name="unitSelect" value="duw" class="mr-3">
+                        <div>
+                            <div class="font-semibold">DUW (Digital Unit Wide)</div>
+                            <div class="text-sm text-gray-400">IP: 169.254.1.2 | Subnet: 255.255.0.0 | GW: 169.254.1.1</div>
+                        </div>
+                    </label>
+                </div>
+                
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button id="cancelUnitBtn" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg">Cancel</button>
+                    <button id="confirmUnitBtn" class="px-4 py-2 bg-ericsson-blue hover:bg-ericsson-dark rounded-lg">Switch Unit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JavaScript Files -->
+    <script src="/js/dashboard.js"></script>
+    <script src="/js/charts.js"></script>
+    
+    <!-- Inline JavaScript for initialization -->
+    <script>
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hide loading overlay
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                }, 300);
+            }, 1000);
+            
+            // Initialize theme
+            const themeToggle = document.getElementById('themeToggle');
+            if (localStorage.getItem('theme') === 'light') {
+                document.documentElement.classList.remove('dark');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            }
+            
+            themeToggle.addEventListener('click', function() {
+                if (document.documentElement.classList.contains('dark')) {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('theme', 'light');
+                    themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                } else {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('theme', 'dark');
+                    themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                }
+            });
+            
+            // Tab switching
+            const navItems = document.querySelectorAll('.nav-item, .mobile-nav-item, .sidebar-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const tab = this.getAttribute('data-tab');
+                    switchTab(tab);
+                });
+            });
+            
+            // Initialize first tab
+            switchTab('dashboard');
+            
+            // Update uptime display
+            setInterval(updateUptime, 1000);
+            
+            // Initialize system status
+            updateSystemStatus();
+        });
+        
+        // Tab switching function
+        function switchTab(tabName) {
+            // Update active nav items
+            document.querySelectorAll('.nav-item, .mobile-nav-item, .sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.querySelectorAll(`[data-tab="${tabName}"]`).forEach(item => {
+                item.classList.add('active');
+            });
+            
+            // Hide all tab panes
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.remove('active');
+            });
+            
+            // Show selected tab
+            const tabPane = document.getElementById(`${tabName}-tab`);
+            if (tabPane) {
+                tabPane.classList.add('active');
+            } else {
+                // Load tab content dynamically
+                loadTabContent(tabName);
+            }
+            
+            // Close mobile menu if open
+            document.getElementById('mobileMenu').classList.add('hidden');
+        }
+        
+        // Load tab content dynamically
+        function loadTabContent(tabName) {
+            // This would typically fetch content from the server
+            const tabContent = document.getElementById('tabContent');
+            tabContent.innerHTML = `<div class="text-center py-12">
+                <div class="w-16 h-16 border-4 border-ericsson-blue border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                <div class="text-xl font-semibold">Loading ${tabName}...</div>
+            </div>`;
+            
+            // Simulate loading delay
+            setTimeout(() => {
+                // In a real implementation, this would fetch HTML from the server
+                tabContent.innerHTML = `<div id="${tabName}-tab" class="tab-pane active">
+                    <h2 class="text-2xl font-bold mb-4">${tabName.charAt(0).toUpperCase() + tabName.slice(1)}</h2>
+                    <p>Content for ${tabName} tab will be loaded here.</p>
+                </div>`;
+            }, 500);
+        }
+        
+        // Update uptime display
+        function updateUptime() {
+            const uptimeElements = document.querySelectorAll('#uptimeDisplay, #uptimeText');
+            // In a real implementation, this would come from the API
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            
+            uptimeElements.forEach(el => {
+                if (el.id === 'uptimeDisplay') {
+                    el.textContent = `${hours}:${minutes}:${seconds}`;
+                } else {
+                    el.textContent = `${hours}h ${minutes}m ${seconds}s`;
+                }
+            });
+        }
+        
+        // Update system status
+        function updateSystemStatus() {
+            // This would fetch real status from the API
+            fetch('/api/status')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Update status indicators
+                        document.getElementById('systemStatus').className = 'status-indicator status-online';
+                        document.getElementById('statusText').textContent = 'System Online';
+                        document.getElementById('systemHealth').textContent = 'Healthy';
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to fetch system status:', error);
+                });
+        }
+    </script>
+</body>
+</html>

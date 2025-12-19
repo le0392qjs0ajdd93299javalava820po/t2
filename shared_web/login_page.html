@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LavaShell MAN - Authentication</title>
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/dark-mode.css">
+    <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+</head>
+<body>
+    <!-- Placeholder for Base64 Image -->
+    <div id="b64Image" class="b64-image-container">
+        <img src="" alt="LSLOGO" id="logoImage">
+    </div>
+    
+    <div class="login-container">
+        <!-- Shimmer Effect Top Border -->
+        <div class="shimmer-border"></div>
+        
+        <div class="logo">
+            <h1>MAN</h1>
+            <p>eUABU Integration Panel - 集成面板</p>
+        </div>
+        
+        <div class="error-message" id="errorMessage"></div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="password">
+                    <i class="icon-lock"></i>
+                    ACCESS PASSWORD
+                </label>
+                <div class="password-input-group">
+                    <input type="password" id="password" class="form-control" 
+                           placeholder="Enter Unit password" required 
+                           autocomplete="current-password" minlength="8">
+                    <button type="button" class="toggle-password" id="togglePassword">
+                        <i class="icon-eye"></i>
+                    </button>
+                </div>
+                <div class="password-strength" id="passwordStrength">
+                    <div class="strength-bar"></div>
+                    <span class="strength-text"></span>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn" id="loginBtn">
+                <i class="icon-auth"></i>
+                AUTHENTICATE
+            </button>
+            
+            <div class="form-footer">
+                <div class="remember-me">
+                    <input type="checkbox" id="rememberMe">
+                    <label for="rememberMe">Remember this device</label>
+                </div>
+                <a href="#" class="forgot-password" id="forgotPassword">Forgot Password?</a>
+            </div>
+        </form>
+        
+        <!-- Firmware Info Box -->
+        <div class="firmware-box">
+            <div class="firmware-icon">
+                <i class="icon-chip"></i>
+            </div>
+            <p class="firmware-text">taninUI & lavaOS Firmware for ESP</p>
+            <p class="firmware-text">Version: S/26x1 (LSkw/eUABU/MSx1)</p>
+            <div class="firmware-details">
+                <span class="detail-item">
+                    <i class="icon-wifi"></i>
+                    <span id="wifiStatus">Connecting...</span>
+                </span>
+                <span class="detail-item">
+                    <i class="icon-ip"></i>
+                    <span id="deviceIP">192.168.4.1</span>
+                </span>
+            </div>
+        </div>
+        
+        <!-- Loading Spinner -->
+        <div class="loading" id="loading">
+            <div class="spinner-container">
+                <div class="spinner"></div>
+                <div class="spinner-ring"></div>
+            </div>
+            <span class="loading-text">Verifying credentials...</span>
+            <span class="loading-dots">
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </span>
+        </div>
+        
+        <!-- Connection Status -->
+        <div class="connection-status" id="connectionStatus">
+            <div class="status-indicator"></div>
+            <span class="status-text">Connecting to device...</span>
+        </div>
+        
+        <!-- Copyright -->
+        <p class="copyright">
+            <i class="icon-copyright"></i>
+            2019 - 2026 LavaShell Innovations™
+            <span class="version" id="firmwareVersion">FW: S/26x1</span>
+        </p>
+    </div>
+    
+    <!-- Modal for Forgot Password -->
+    <div class="modal" id="passwordResetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Reset Password</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>To reset the password, you need physical access to the device.</p>
+                <p>Press and hold the BOOT button for 10 seconds to reset to factory defaults.</p>
+                <div class="warning-box">
+                    <i class="icon-warning"></i>
+                    <p>Warning: This will erase all settings and restore default passwords.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelReset">Cancel</button>
+                <button class="btn btn-danger" id="confirmReset">I Understand</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script src="js/theme-manager.js"></script>
+</body>
+</html>
